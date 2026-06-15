@@ -38,9 +38,9 @@ def classify_email(email_text:str,client:Groq):
                     - offer
                     - rejection
 
-                    Return only the category name.
-                    Do not explain your reasoning.
-                    Do not return any additional text.
+                    Return a valid JSON object matching the provided schema.
+
+                    The confidence score should be between 0 and 1.
                 """
             },
             {
@@ -70,11 +70,12 @@ def classify_email(email_text:str,client:Groq):
         }
     )
 
-    response = json.loads(chat.choices[0].message.content.strip().lower())
+    response = json.loads(chat.choices[0].message.content)
+    response["category"] = response["category"].lower()
     #Guardrail to ensure the response is one of the valid labels
     if response['category'] not in valid_labels:
         raise ValueError(f"Invalid email category: {response['category']}")
-    return response['category']
+    return response
 
 
 print(classify_email("We have received your application and our team will carefully review it in the coming weeks. Candidates selected to move forward will be contacted directly.",client))
